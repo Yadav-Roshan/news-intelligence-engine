@@ -1,0 +1,7 @@
+=== Configuration Checker ===
+Testing Gmail SMTP (smtp.gmail.com:587) for roshan.yadav.dev@gmail.com...
+Gmail result: FAIL - Failed: Connection unexpectedly closed
+
+Testing OpenRouter API with model: qwen/qwen3.6-plus:free...
+OpenRouter result: PASS - Success! Model replied: 'OK'
+

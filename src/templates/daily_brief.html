@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Intelligence Brief — {{ date_str }}</title>
+  <style>
+    /* Reset */
+    body, table, td, p, a { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #0f1117;
+      color: #e0e0e0;
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: #1a1d27;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e2130 0%, #2a2d3e 100%);
+      padding: 28px 32px;
+      border-bottom: 1px solid #2e3348;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.3px;
+    }
+    .header .subtitle {
+      font-size: 13px;
+      color: #8b92a8;
+    }
+    .header .stats-row {
+      display: flex;
+      gap: 20px;
+      margin-top: 14px;
+    }
+    .header .stat-chip {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.06);
+      color: #a8b0c8;
+    }
+    .stat-chip.critical {
+      background: rgba(211,47,47,0.15);
+      color: #ef5350;
+    }
+
+    /* Section */
+    .section {
+      padding: 20px 32px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2e3348;
+    }
+    .section-title.critical { color: #ef5350; }
+    .section-title.warning { color: #e64a19; }
+    .section-title.noteworthy { color: #fbc02d; }
+    .section-title.tracking { color: #42a5f5; }
+    .section-title.monitor { color: #78909c; }
+
+    /* Brief Card */
+    .brief-card {
+      background: #21243150;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border-left: 4px solid #616161;
+    }
+    .brief-card.urgency-5 { border-left-color: #D32F2F; }
+    .brief-card.urgency-4 { border-left-color: #E64A19; }
+    .brief-card.urgency-3 { border-left-color: #FBC02D; }
+    .brief-card.urgency-2 { border-left-color: #1976D2; }
+    .brief-card.urgency-1 { border-left-color: #616161; }
+
+    .brief-headline {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    /* Snapshot Box */
+    .snapshot-box {
+      background: #181b24;
+      border: 1px solid #2e3348;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .snapshot-item {
+      flex: 1;
+      min-width: 100px;
+      text-align: center;
+    }
+    .snapshot-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .snapshot-label {
+      font-size: 11px;
+      color: #8b92a8;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .snapshot-context {
+      font-size: 10px;
+      color: #5c6378;
+      margin-top: 2px;
+    }
+
+    /* Synthesis */
+    .synthesis {
+      font-size: 13px;
+      color: #b0b8d0;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: rgba(66, 165, 245, 0.05);
+      border-radius: 6px;
+      border-left: 2px solid rgba(66, 165, 245, 0.3);
+    }
+    .synthesis strong {
+      color: #e0e0e0;
+    }
+
+    /* Meta row */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 11px;
+      color: #6b7394;
+    }
+    .meta-row a {
+      color: #64b5f6;
+      text-decoration: none;
+    }
+    .meta-row a:hover {
+      text-decoration: underline;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.05);
+      font-size: 10px;
+      color: #8b92a8;
+    }
+
+    /* Compact list (for Score 1-2) */
+    .compact-list {
+      list-style: none;
+      padding: 0;
+    }
+    .compact-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #1e2130;
+      font-size: 13px;
+      color: #b0b8d0;
+    }
+    .compact-list li:last-child {
+      border-bottom: none;
+    }
+    .compact-list a {
+      color: #64b5f6;
+      text-decoration: none;
+    }
+    .compact-urgency {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .compact-urgency.u2 { background-color: #1976D2; }
+    .compact-urgency.u1 { background-color: #616161; }
+
+    /* Macro Snapshot Bar */
+    .macro-bar {
+      background: #181b24;
+      border: 1px solid #2e3348;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 10px;
+    }
+    .macro-item {
+      text-align: center;
+      min-width: 70px;
+    }
+    .macro-label {
+      font-size: 10px;
+      color: #5c6378;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .macro-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+    .macro-delta {
+      font-size: 10px;
+      margin-top: 1px;
+    }
+    .macro-delta.positive { color: #66bb6a; }
+    .macro-delta.negative { color: #ef5350; }
+    .macro-delta.neutral { color: #8b92a8; }
+
+    /* Footer */
+    .footer {
+      padding: 20px 32px;
+      text-align: center;
+      font-size: 11px;
+      color: #4a5068;
+      border-top: 1px solid #1e2130;
+    }
+
+    /* Impact vector badge */
+    .impact-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .impact-badge.regulatory { background: rgba(211,47,47,0.12); color: #ef5350; }
+    .impact-badge.competitive { background: rgba(230,74,25,0.12); color: #ff7043; }
+    .impact-badge.financial { background: rgba(102,187,106,0.12); color: #66bb6a; }
+    .impact-badge.macro { background: rgba(251,192,45,0.12); color: #fbc02d; }
+    .impact-badge.policy { background: rgba(66,165,245,0.12); color: #42a5f5; }
+    .impact-badge.demand { background: rgba(171,71,188,0.12); color: #ba68c8; }
+  </style>
+</head>
+<body>
+  <div style="padding: 20px;">
+    <div class="container">
+
+      <!-- ═══ HEADER ═══ -->
+      <div class="header">
+        <h1>📊 Daily Intelligence Brief</h1>
+        <div class="subtitle">{{ date_str }} &nbsp;|&nbsp; {{ recipient_name }}</div>
+        <div class="stats-row">
+          <span class="stat-chip">{{ total_count }} insights</span>
+          {% if critical_count > 0 %}
+          <span class="stat-chip critical">🔴 {{ critical_count }} critical</span>
+          {% endif %}
+          <span class="stat-chip">{{ high_count }} high priority</span>
+        </div>
+      </div>
+
+      <!-- ═══ CRITICAL (Score 5) ═══ -->
+      {% if briefs_5 %}
+      <div class="section">
+        <div class="section-title critical">🔴 CRITICAL — IMMEDIATE ACTION (Score 5)</div>
+        {% for brief in briefs_5 %}
+        <div class="brief-card urgency-5">
+          <div class="brief-headline">{{ brief.headline }}</div>
+
+          <!-- Snapshot Box -->
+          <div class="snapshot-box">
+            {% for dp in brief.data_points[:4] %}
+            <div class="snapshot-item">
+              <div class="snapshot-value">{{ dp.value }} {{ dp.unit.value if dp.unit else '' }}</div>
+              <div class="snapshot-label">{{ dp.metric_name }}</div>
+              {% if dp.context %}
+              <div class="snapshot-context">{{ dp.context }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Strategic Synthesis -->
+          <div class="synthesis">
+            <strong>So What?</strong> {{ brief.strategic_synthesis }}
+          </div>
+
+          <!-- Meta -->
+          <div class="meta-row">
+            <span class="impact-badge {{ brief.impact_analysis.impact_vector.value | lower | replace(' ', '-') | replace('macro-risk', 'macro') | replace('regulatory compliance', 'regulatory') | replace('competitive threat', 'competitive') | replace('financial opportunity', 'financial') | replace('policy tailwind', 'policy') | replace('demand signal', 'demand') }}">
+              {{ brief.impact_analysis.impact_vector.value }}
+            </span>
+            {% if brief.verified_source_url and brief.verified_source_url != 'NO_URL_PROVIDED' %}
+            📎 <a href="{{ brief.verified_source_url }}">{{ brief.source_metadata.source_name }}</a>
+            {% else %}
+            📎 {{ brief.source_metadata.source_name }}
+            {% endif %}
+            {% for tag in brief.tags[:3] %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ═══ HIGH PRIORITY (Score 4) ═══ -->
+      {% if briefs_4 %}
+      <div class="section">
+        <div class="section-title warning">🟠 FLAG TO PARTNER (Score 4)</div>
+        {% for brief in briefs_4 %}
+        <div class="brief-card urgency-4">
+          <div class="brief-headline">{{ brief.headline }}</div>
+
+          <div class="snapshot-box">
+            {% for dp in brief.data_points[:4] %}
+            <div class="snapshot-item">
+              <div class="snapshot-value">{{ dp.value }} {{ dp.unit.value if dp.unit else '' }}</div>
+              <div class="snapshot-label">{{ dp.metric_name }}</div>
+              {% if dp.context %}
+              <div class="snapshot-context">{{ dp.context }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="synthesis">
+            <strong>So What?</strong> {{ brief.strategic_synthesis }}
+          </div>
+
+          <div class="meta-row">
+            <span class="impact-badge {{ brief.impact_analysis.impact_vector.value | lower | replace(' ', '-') | replace('macro-risk', 'macro') | replace('regulatory compliance', 'regulatory') | replace('competitive threat', 'competitive') | replace('financial opportunity', 'financial') | replace('policy tailwind', 'policy') | replace('demand signal', 'demand') }}">
+              {{ brief.impact_analysis.impact_vector.value }}
+            </span>
+            {% if brief.verified_source_url and brief.verified_source_url != 'NO_URL_PROVIDED' %}
+            📎 <a href="{{ brief.verified_source_url }}">{{ brief.source_metadata.source_name }}</a>
+            {% else %}
+            📎 {{ brief.source_metadata.source_name }}
+            {% endif %}
+            {% for tag in brief.tags[:3] %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ═══ NOTEWORTHY (Score 3) ═══ -->
+      {% if briefs_3 %}
+      <div class="section">
+        <div class="section-title noteworthy">🟡 NOTEWORTHY (Score 3)</div>
+        {% for brief in briefs_3 %}
+        <div class="brief-card urgency-3">
+          <div class="brief-headline">{{ brief.headline }}</div>
+
+          <div class="snapshot-box">
+            {% for dp in brief.data_points[:3] %}
+            <div class="snapshot-item">
+              <div class="snapshot-value">{{ dp.value }} {{ dp.unit.value if dp.unit else '' }}</div>
+              <div class="snapshot-label">{{ dp.metric_name }}</div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="synthesis">
+            <strong>So What?</strong> {{ brief.strategic_synthesis }}
+          </div>
+
+          <div class="meta-row">
+            {% if brief.verified_source_url and brief.verified_source_url != 'NO_URL_PROVIDED' %}
+            📎 <a href="{{ brief.verified_source_url }}">{{ brief.source_metadata.source_name }}</a>
+            {% else %}
+            📎 {{ brief.source_metadata.source_name }}
+            {% endif %}
+            {% for tag in brief.tags[:3] %}
+            <span class="tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- ═══ TRACKING (Score 1-2) ═══ -->
+      {% if briefs_low %}
+      <div class="section">
+        <div class="section-title tracking">🔵 TRACKING (Score 1–2)</div>
+        <ul class="compact-list">
+          {% for brief in briefs_low %}
+          <li>
+            <span class="compact-urgency u{{ brief.urgency_score }}"></span>
+            {% if brief.verified_source_url and brief.verified_source_url != 'NO_URL_PROVIDED' %}
+            <a href="{{ brief.verified_source_url }}">{{ brief.headline }}</a>
+            {% else %}
+            {{ brief.headline }}
+            {% endif %}
+            <span style="color: #4a5068;">— {{ brief.source_metadata.source_name }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- ═══ FOOTER ═══ -->
+      <div class="footer">
+        Generated by NewsShorts Intelligence Engine &nbsp;|&nbsp; {{ generation_time }}<br>
+        {{ total_count }} items processed from {{ source_count }} sources
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
